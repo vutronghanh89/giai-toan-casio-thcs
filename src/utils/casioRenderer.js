@@ -5,7 +5,7 @@ const CONTROL_ROWS = [
 
 const SCIENTIFIC_ROWS = [
   ["x⁻¹", "√□", "x²", "x^□", "log", "ln"],
-  ["(-)", "°'"", "hyp", "sin", "cos", "tan"],
+  ["(-)", "°′″", "hyp", "sin", "cos", "tan"],
   ["STO", "ENG", "(", ")", "S⇔D", "M+"]
 ];
 
