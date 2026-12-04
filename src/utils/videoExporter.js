@@ -64,17 +64,23 @@ function playStepForRecording(ctx, width, height, lesson, stepIndex, step, audio
     let animId = null;
 
     const renderLoop = (elapsedSec, totalSec) => {
-      const keyWindow = totalSec * 0.75;
+      const keyWindow = totalSec * 0.78;
       let activeKey = null;
-      if (keys.length > 0 && elapsedSec < keyWindow) {
-        const rawSlot = (elapsedSec / keyWindow) * keys.length;
-        const keyIdx = Math.min(keys.length - 1, Math.floor(rawSlot));
-        const slotFraction = rawSlot - Math.floor(rawSlot);
-        if (slotFraction < 0.85) {
-          activeKey = keys[keyIdx];
+      let keyIdx = -1;
+
+      if (keys.length > 0) {
+        if (elapsedSec < keyWindow) {
+          const rawSlot = (elapsedSec / keyWindow) * keys.length;
+          keyIdx = Math.min(keys.length - 1, Math.floor(rawSlot));
+          const slotFraction = rawSlot - Math.floor(rawSlot);
+          if (slotFraction < 0.82) {
+            activeKey = keys[keyIdx];
+          }
+        } else {
+          keyIdx = keys.length - 1;
         }
       }
-      drawVideoFrame(ctx, width, height, lesson, stepIndex, activeKey);
+      drawVideoFrame(ctx, width, height, lesson, stepIndex, keyIdx, activeKey);
     };
 
     if (step.audioUrl) {
@@ -96,11 +102,11 @@ function playStepForRecording(ctx, width, height, lesson, stepIndex, step, audio
 
       audio.onended = () => {
         cancelAnimationFrame(animId);
-        drawVideoFrame(ctx, width, height, lesson, stepIndex, null);
+        drawVideoFrame(ctx, width, height, lesson, stepIndex, keys.length - 1, null);
         setTimeout(resolve, 350);
       };
     } else {
-      const duration = Math.max(2.5, keys.length * 0.75);
+      const duration = Math.max(2.8, keys.length * 0.85);
       const start = performance.now();
       const tick = (now) => {
         const elapsed = (now - start) / 1000;
@@ -108,7 +114,7 @@ function playStepForRecording(ctx, width, height, lesson, stepIndex, step, audio
         if (elapsed < duration) {
           animId = requestAnimationFrame(tick);
         } else {
-          drawVideoFrame(ctx, width, height, lesson, stepIndex, null);
+          drawVideoFrame(ctx, width, height, lesson, stepIndex, keys.length - 1, null);
           resolve();
         }
       };

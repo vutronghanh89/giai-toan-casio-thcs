@@ -20,7 +20,50 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
   return currentY + lineHeight;
 }
 
-export function drawVideoFrame(ctx, width, height, lesson, stepIndex, activeKey) {
+export function getLcdStateForStep(lesson, stepIndex, keyIndex) {
+  const currentStep = lesson.steps[stepIndex] || lesson.steps[0];
+  const prevStep = stepIndex > 0 ? lesson.steps[stepIndex - 1] : null;
+
+  if (
+    Array.isArray(currentStep.keyFrames) &&
+    currentStep.keyFrames.length > 0
+  ) {
+    if (keyIndex >= 0) {
+      const clampedIdx = Math.min(currentStep.keyFrames.length - 1, keyIndex);
+      const kf = currentStep.keyFrames[clampedIdx];
+      return {
+        lcdHeader: kf.lcdHeader ?? currentStep.lcdHeader,
+        lcdLines: kf.lcdLines ?? currentStep.lcdLines
+      };
+    }
+    if (prevStep) {
+      return {
+        lcdHeader: prevStep.lcdHeader,
+        lcdLines: prevStep.lcdLines
+      };
+    }
+    return {
+      lcdHeader: "Math",
+      lcdLines: ["", ""]
+    };
+  }
+
+  // Tương thích ngược với bài giảng cũ chưa có keyFrames
+  const totalKeys = (currentStep.keys || []).length;
+  if (prevStep && totalKeys > 0 && keyIndex >= 0 && keyIndex < totalKeys - 1) {
+    return {
+      lcdHeader: prevStep.lcdHeader,
+      lcdLines: prevStep.lcdLines
+    };
+  }
+
+  return {
+    lcdHeader: currentStep.lcdHeader,
+    lcdLines: currentStep.lcdLines
+  };
+}
+
+export function drawVideoFrame(ctx, width, height, lesson, stepIndex, keyIndex, activeKey) {
   ctx.fillStyle = "#0f172a";
   ctx.fillRect(0, 0, width, height);
 
@@ -70,10 +113,10 @@ export function drawVideoFrame(ctx, width, height, lesson, stepIndex, activeKey)
   });
 
   // Nửa bên phải: MÁY TÍNH CASIO FX-580VN X
-  const currentStep = lesson.steps[stepIndex] || lesson.steps[0];
+  const lcdState = getLcdStateForStep(lesson, stepIndex, keyIndex);
   drawCasioCalculator(ctx, rightPaneX, 15, rightPaneW - 15, height - 30, {
-    lcdHeader: currentStep.lcdHeader,
-    lcdLines: currentStep.lcdLines,
+    lcdHeader: lcdState.lcdHeader,
+    lcdLines: lcdState.lcdLines,
     activeKey
   });
 }
